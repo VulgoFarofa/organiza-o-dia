@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organização do Dia</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+            color: #222;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .box {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Layout da caixa de tarefas + calendário */
+        .task-container {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+        .tasks {
+            flex: 1 1 420px; /* ocupa o espaço restante, porém não fica menor que 420px */
+            min-width: 280px;
+        }
+        .mini-calendar {
+            width: 220px;
+            flex: 0 0 220px;
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .task-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        button {
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            background: #4a76ff;
+            color: white;
+        }
+        ul#listaTarefas {
+            margin-top: 10px;
+            padding-left: 18px;
+        }
+        ul#listaTarefas li {
+            cursor: pointer;
+            margin-bottom: 6px;
+            padding: 6px 8px;
+            border-radius: 6px;
+            list-style: disc;
+        }
+        ul#listaTarefas li:hover {
+            background: #f1f3ff;
+        }
+
+        /* Estilos do mini calendário */
+        .mini-calendar header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .mini-calendar .month-year {
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .mini-calendar .nav-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+        }
+        .mini-calendar table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 12px;
+        }
+        .mini-calendar th {
+            font-weight: 600;
+            font-size: 11px;
+            padding-bottom: 6px;
+            color: #666;
+        }
+        .mini-calendar td {
+            padding: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .mini-calendar td:hover {
+            background: #e6eefc;
+        }
+        .mini-calendar .today {
+            border: 1px solid #4a76ff;
+        }
+        .mini-calendar .selected {
+            background: #4a76ff;
+            color: white;
+        }
+
+        /* responsividade */
+        @media (max-width: 700px) {
+            .task-container {
+                flex-direction: column;
+            }
+            .mini-calendar {
+                width: 100%;
+                flex-basis: auto;
+            }
+            .tasks {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Organize seu Dia</h1>
+
+    <!-- Lista de Tarefas + Mini Calendário -->
+    <div class="box">
+        <h2>✅ Lista de Tarefas</h2>
+        <div class="task-container">
+            <div class="tasks">
+                <div class="task-controls">
+                    <input type="text" id="tarefaInput" placeholder="Digite sua tarefa...">
+                    <button id="adicionarBtn">Adicionar</button>
+                    <button id="limparBtn" title="Limpar tarefas visíveis">Limpar</button>
+                </div>
+                <p id="selectedDateDisplay" style="font-size:13px;color:#555;margin:6px 0;">Nenhuma data selecionada</p>
+                <ul id="listaTarefas"></ul>
+            </div>
+
+            <!-- Mini calendário à direita -->
+            <div class="mini-calendar" id="miniCalendar">
+                <header>
+                    <button class="nav-btn" id="prevMonth" title="Mês anterior">&#8249;</button>
+                    <div class="month-year" id="monthYear"></div>
+                    <button class="nav-btn" id="nextMonth" title="Próximo mês">&#8250;</button>
+                </header>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Seg</th>
+                            <th>Ter</th>
+                            <th>Qua</th>
+                            <th>Qui</th>
+                            <th>Sex</th>
+                            <th>Sáb</th>
+                            <th>Dom</th>
+                        </tr>
+                    </thead>
+                    <tbody id="calendarBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Relógio -->
+    <div class="box">
+        <h2>🕒 Relógio</h2>
+        <p id="relogio"></p>
+    </div>
+
+    <!-- Agenda Semanal -->
+    <div class="box">
+        <h2>📅 Agenda Semanal</h2>
+        <table>
+            <tr>
+                <th>Segunda</th>
+                <th>Terça</th>
+                <th>Quarta</th>
+                <th>Quinta</th>
+                <th>Sexta</th>
+                <th>Sábado</th>
+                <th>Domingo</th>
+            </tr>
+            <tr>
+                <td><textarea placeholder="Anote seus compromissos..."></textarea></td>
+                <td><textarea placeholder="Anote seus compromissos..."></textarea></td>
+                <td><textarea placeholder="Anote seus compromissos..."></textarea></td>
+                <td><textarea placeholder="Anote seus compromissos..."></textarea></td>
+                <td><textarea placeholder="Anote seus compromissos..."></textarea></td>
+                <td><textarea placeholder="Anote seus compromissos..."></textarea></td>
+                <td><textarea placeholder="Anote seus compromissos..."></textarea></td>
+            </tr>
+        </table>
+    </div>
+
+    <script>
+        // ---------- Relógio ----------
+        function atualizarRelogio() {
+            const agora = new Date();
+            document.getElementById("relogio").textContent = agora.toLocaleTimeString();
+        }
+        setInterval(atualizarRelogio, 1000);
+        atualizarRelogio();
+
+        // ---------- Lista de Tarefas (com pré-fix de data selecionada) ----------
+        const input = document.getElementById("tarefaInput");
+        const lista = document.getElementById("listaTarefas");
+        const adicionarBtn = document.getElementById("adicionarBtn");
+        const limparBtn = document.getElementById("limparBtn");
+        const selectedDateDisplay = document.getElementById("selectedDateDisplay");
+
+        let selectedDate = null; // formato YYYY-MM-DD ou null
+
+        function adicionarTarefa() {
+            const text = input.value.trim();
+            if (!text) return;
+            const prefix = selectedDate ? (selectedDate + " — ") : "";
+            const li = document.createElement("li");
+            li.textContent = prefix + text;
+            li.onclick = () => {
+                // alterna riscado / não riscado
+                if (li.style.textDecoration === "line-through") {
+                    li.style.textDecoration = "";
+                    li.style.opacity = "1";
+                } else {
+                    li.style.textDecoration = "line-through";
+                    li.style.opacity = "0.6";
+                }
+            };
+            lista.appendChild(li);
+            input.value = "";
+        }
+
+        adicionarBtn.addEventListener("click", adicionarTarefa);
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") adicionarTarefa();
+        });
+        limparBtn.addEventListener("click", () => {
+            if (confirm("Deseja remover todas as tarefas listadas?")) {
+                lista.innerHTML = "";
+            }
+        });
+
+        // ---------- Mini Calendário ----------
+        const calendarBody = document.getElementById("calendarBody");
+        const monthYear = document.getElementById("monthYear");
+        const prevMonth = document.getElementById("prevMonth");
+        const nextMonth = document.getElementById("nextMonth");
+
+        let today = new Date();
+        let displayYear = today.getFullYear();
+        let displayMonth = today.getMonth(); // 0-11
+
+        function nomesMes(monthIndex) {
+            // nomes em pt-BR
+            return ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"][monthIndex];
+        }
+
+        function renderCalendar(year, month) {
+            calendarBody.innerHTML = "";
+            monthYear.textContent = `${nomesMes(month)} ${year}`;
+
+            // Primeiro dia do mês (0-6) — para alinhar com Segunda = índice 1,
+            // vamos calcular deslocamento para que a coluna 0 seja Segunda.
+            const firstDay = new Date(year, month, 1);
+            // JS: getDay() -> 0 (Dom) .. 6 (Sáb)
+            // Queremos: seg=0 .. dom=6  -> ajustar:
+            const dayOfWeek = (firstDay.getDay() + 6) % 7; // agora segunda=0, domingo=6
+
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            // montar as linhas (semanas)
+            let row = document.createElement("tr");
+            // células vazias antes do primeiro dia
+            for (let i = 0; i < dayOfWeek; i++) {
+                const emptyCell = document.createElement("td");
+                emptyCell.textContent = "";
+                row.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                if (row.children.length === 7) {
+                    calendarBody.appendChild(row);
+                    row = document.createElement("tr");
+                }
+                const cell = document.createElement("td");
+                cell.textContent = day;
+                const cellDate = new Date(year, month, day);
+
+                // marcar hoje
+                if (cellDate.toDateString() === new Date().toDateString()) {
+                    cell.classList.add("today");
+                }
+
+                // marcar selected
+                const iso = toISODate(cellDate);
+                if (selectedDate === iso) {
+                    cell.classList.add("selected");
+                }
+
+                cell.addEventListener("click", () => {
+                    // desmarcar células anteriores
+                    const prevSel = calendarBody.querySelectorAll(".selected");
+                    prevSel.forEach(c => c.classList.remove("selected"));
+                    // selecionar atual
+                    cell.classList.add("selected");
+                    selectedDate = iso;
+                    selectedDateDisplay.textContent = `Data selecionada: ${selectedDate}`;
+                    // quando data selecionada, atualizar placeholder do input para sugestão
+                    input.placeholder = `Tarefa para ${selectedDate}...`;
+                });
+
+                row.appendChild(cell);
+            }
+
+            // completar última linha com células vazias
+            while (row.children.length < 7) {
+                const emptyCell = document.createElement("td");
+                emptyCell.textContent = "";
+                row.appendChild(emptyCell);
+            }
+            calendarBody.appendChild(row);
+        }
+
+        function toISODate(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            return `${y}-${m}-${day}`;
+        }
+
+        prevMonth.addEventListener("click", () => {
+            displayMonth--;
+            if (displayMonth < 0) {
+                displayMonth = 11;
+                displayYear--;
+            }
+            renderCalendar(displayYear, displayMonth);
+        });
+        nextMonth.addEventListener("click", () => {
+            displayMonth++;
+            if (displayMonth > 11) {
+                displayMonth = 0;
+                displayYear++;
+            }
+            renderCalendar(displayYear, displayMonth);
+        });
+
+        // inicializa calendário e display
+        renderCalendar(displayYear, displayMonth);
+        selectedDateDisplay.textContent = "Nenhuma data selecionada";
+
+        // (Opcional) clicar novamente na data selecionada para desmarcar
+        calendarBody.addEventListener("click", (ev) => {
+            // se clicar em célula vazia, ignora
+            if (ev.target.tagName !== 'TD' || !ev.target.textContent.trim()) return;
+            // o evento de click do próprio cell já marca como selected.
+            // aqui adicionamos comportamento: se clicar na célula já selecionada -> desmarca
+            if (ev.target.classList.contains("selected")) {
+                // desmarcar e limpar selectedDate
+                ev.target.classList.remove("selected");
+                selectedDate = null;
+                selectedDateDisplay.textContent = "Nenhuma data selecionada";
+                input.placeholder = "Digite sua tarefa...";
+            }
+        });
+
+    </script>
+</body>
+</html>
